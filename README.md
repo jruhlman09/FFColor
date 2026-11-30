@@ -19,23 +19,26 @@
 - **Toolbar Popup & Native Fallback**:
   - Enable/disable globally or per-site, customize theme (`Auto` / `Light` / `Dark`), uppercase HEX, live-update mode, and bypass shortcut (`Alt+Click` or `Shift+Click`, plus an in-popover **System Picker** button).
 
-## Installing Temporarily in Firefox
+## Installing in Firefox
 
-1. Open Firefox and visit `about:debugging#/runtime/this-firefox`.
-2. Click **Load Temporary Add-on…**.
-3. Select `manifest.json` from the repository root (or `dist/ffcolor.xpi`).
+- Download `ffcolor-1.0.0.zip` or `ffcolor.xpi` from the [GitHub Releases](https://github.com/jruhlman09/FFColor/releases) page, **or** load directly from source:
+  1. Open Firefox and visit `about:debugging#/runtime/this-firefox`.
+  2. Click **Load Temporary Add-on…**.
+  3. Select `manifest.json` from the repository root (or `dist/ffcolor.xpi` / `dist/ffcolor-1.0.0.zip`).
 
 ## Building & Testing
 
 No Node.js or external dependencies are required—everything runs with Python 3 and Firefox.
 
 ```bash
-# Regenerate PNG icons (48x48 and 96x96)
+# Regenerate PNG icons (16x16, 32x32, 48x48, 96x96, 128x128)
 python3 scripts/generate_icons.py
 
-# Build dist/ffcolor.xpi
+# Build dist/ffcolor-<version>.zip (for AMO upload) and dist/ffcolor.xpi
 python3 scripts/package.py
 
 # Run all ColorMath unit tests + headless Firefox E2E tests
 python3 tests/run_tests.py
 ```
+
+For AMO submission copy (short summary, Markdown description, and reviewer notes), see [docs/AMO_LISTING.md](docs/AMO_LISTING.md).

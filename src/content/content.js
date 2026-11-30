@@ -65,7 +65,9 @@
 
   function isExtensionActiveOnPage() {
     if (!cachedState.settings.enabled) return false;
-    const host = (window.location && window.location.hostname) || '';
+    const host =
+      (window.location && window.location.hostname) ||
+      (window.location && window.location.protocol === 'file:' ? 'local-file' : '');
     if (host && Storage.isHostDisabled(cachedState, host)) return false;
     return true;
   }
@@ -484,7 +486,8 @@
 
   // Handle background-delegated eyedropper requests (for iframe delegation and toolbar popup)
   if (typeof browser !== 'undefined' && browser.runtime && browser.runtime.onMessage) {
-    browser.runtime.onMessage.addListener((message) => {
+    browser.runtime.onMessage.addListener((message, sender) => {
+      if (!sender || sender.id !== browser.runtime.id) return undefined;
       if (!message || typeof message.type !== 'string') return undefined;
 
       if (message.type === 'RUN_EYEDROPPER' && window === window.top) {

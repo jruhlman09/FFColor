@@ -330,6 +330,19 @@
     }
   }
 
+  const MOZILLA_RESTRICTED_HOSTS = new Set([
+    'addons.mozilla.org',
+    'accounts.firefox.com',
+    'accounts-static.cdn.mozilla.net',
+    'content.cdn.mozilla.net',
+    'discovery.addons.mozilla.org',
+    'install.mozilla.org',
+    'oauth.accounts.firefox.com',
+    'profile.accounts.firefox.com',
+    'support.mozilla.org',
+    'sync.services.mozilla.com'
+  ]);
+
   async function detectActiveHost() {
     if (!browser.tabs || !browser.tabs.query) return;
     try {
@@ -337,8 +350,13 @@
       const urlStr = tabs && tabs[0] && tabs[0].url;
       if (!urlStr) return;
       const parsed = new URL(urlStr);
-      if (parsed.protocol === 'http:' || parsed.protocol === 'https:' || parsed.protocol === 'file:') {
-        activeHost = parsed.hostname || 'local-file';
+      if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+        const host = (parsed.hostname || '').toLowerCase();
+        if (host && !MOZILLA_RESTRICTED_HOSTS.has(host)) {
+          activeHost = host;
+        }
+      } else if (parsed.protocol === 'file:') {
+        activeHost = 'local-file';
       }
     } catch (_err) {
       activeHost = '';

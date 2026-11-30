@@ -3,19 +3,24 @@
   "name": "FFColor — Enhanced Color Picker",
   "short_name": "FFColor",
   "version": "1.0.0",
-  "description": "Replaces Firefox's default color picker with an enhanced picker featuring 1-click HEX copy/paste, RGB, HSL, smart CSS color paste, an eyedropper, recent colors, and custom palettes.",
+  "author": "jruhlman09",
+  "homepage_url": "https://github.com/jruhlman09/FFColor",
+  "description": "Replace Firefox's color picker with HEX copy/paste, RGB & HSL inputs, smart CSS color paste, eyedropper, and custom palettes.",
   "browser_specific_settings": {
     "gecko": {
-      "id": "ffcolor@local.extension",
-      "strict_min_version": "128.0",
+      "id": "ffcolor@jruhlman09.github.io",
+      "strict_min_version": "140.0",
       "data_collection_permissions": {
         "required": ["none"]
       }
     }
   },
   "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
     "48": "icons/icon-48.png",
-    "96": "icons/icon-96.png"
+    "96": "icons/icon-96.png",
+    "128": "icons/icon-128.png"
   },
   "permissions": [
     "storage",
@@ -35,8 +40,9 @@
     "default_title": "FFColor — Enhanced Color Picker",
     "default_popup": "src/popup/popup.html",
     "default_icon": {
-      "48": "icons/icon-48.png",
-      "96": "icons/icon-96.png"
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png",
+      "48": "icons/icon-48.png"
     }
   },
   "content_scripts": [

@@ -48,52 +48,21 @@
   }
 
   async function readClipboardInExtension() {
-    if (navigator.clipboard && navigator.clipboard.readText) {
-      try {
-        return await navigator.clipboard.readText();
-      } catch (_err) {
-        // Fall through to execCommand fallback
-      }
+    if (!navigator.clipboard || !navigator.clipboard.readText) {
+      throw new Error('Clipboard API unavailable');
     }
-    if (typeof document !== 'undefined' && document.body) {
-      const ta = document.createElement('textarea');
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.focus();
-      try {
-        const ok = document.execCommand('paste');
-        if (ok) return ta.value;
-      } finally {
-        ta.remove();
-      }
-    }
-    throw new Error('Unable to read clipboard');
+    return navigator.clipboard.readText();
   }
 
   async function writeClipboardInExtension(text) {
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      try {
-        await navigator.clipboard.writeText(text);
-        return true;
-      } catch (_err) {
-        // Fall through to execCommand fallback
-      }
+    if (typeof text !== 'string' || text.length === 0 || text.length > 256) {
+      return false;
     }
-    if (typeof document !== 'undefined' && document.body) {
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.select();
-      try {
-        return document.execCommand('copy');
-      } finally {
-        ta.remove();
-      }
+    if (!navigator.clipboard || !navigator.clipboard.writeText) {
+      return false;
     }
-    return false;
+    await navigator.clipboard.writeText(text);
+    return true;
   }
 
   browser.runtime.onInstalled.addListener(() => {
@@ -101,6 +70,7 @@
   });
 
   browser.runtime.onMessage.addListener((message, sender) => {
+    if (!sender || sender.id !== browser.runtime.id) return undefined;
     if (!message || typeof message.type !== 'string') return undefined;
 
     switch (message.type) {
@@ -152,7 +122,10 @@
       }
 
       case 'CLIPBOARD_WRITE': {
-        return writeClipboardInExtension(String(message.text || ''))
+        if (typeof message.text !== 'string' || message.text.length === 0 || message.text.length > 256) {
+          return Promise.resolve({ ok: false, error: 'Invalid clipboard text payload' });
+        }
+        return writeClipboardInExtension(message.text)
           .then((ok) => ({ ok }))
           .catch((err) => ({ ok: false, error: String(err) }));
       }

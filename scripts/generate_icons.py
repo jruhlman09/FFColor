@@ -148,9 +148,10 @@ def main() -> None:
     root = Path(__file__).resolve().parent.parent
     icons_dir = root / "icons"
     icons_dir.mkdir(parents=True, exist_ok=True)
-    for size in (48, 96):
+    for size in (16, 32, 48, 96, 128):
+        supersample = 4 if size <= 32 else 3
         out_path = icons_dir / f"icon-{size}.png"
-        out_path.write_bytes(render_png(size))
+        out_path.write_bytes(render_png(size, supersample=supersample))
         print(f"Generated {out_path} ({out_path.stat().st_size} bytes)")
 
 

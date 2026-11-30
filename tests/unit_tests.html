@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>FFColor Unit Tests</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 24px; background: #111827; color: #f8fafc; }
+    .pass { color: #4ade80; }
+    .fail { color: #f87171; }
+    pre { background: #1e293b; padding: 12px; border-radius: 8px; overflow: auto; }
+  </style>
+</head>
+<body>
+  <h1>FFColor ColorMath Unit Tests</h1>
+  <div id="summary">Running…</div>
+  <pre id="log"></pre>
+
+  <script src="../src/shared/color-math.js"></script>
+  <script>
+    (function () {
+      const CM = window.FFColor.ColorMath;
+      const results = { total: 0, passed: 0, failed: 0, failures: [] };
+      const lines = [];
+
+      function assertEqual(name, actual, expected) {
+        results.total += 1;
+        const aJson = JSON.stringify(actual);
+        const eJson = JSON.stringify(expected);
+        if (aJson === eJson) {
+          results.passed += 1;
+          lines.push(`PASS: ${name}`);
+        } else {
+          results.failed += 1;
+          const msg = `FAIL: ${name} — expected ${eJson}, got ${aJson}`;
+          results.failures.push(msg);
+          lines.push(msg);
+        }
+      }
+
+      function assertTrue(name, cond) {
+        assertEqual(name, Boolean(cond), true);
+      }
+
+      // 1. Named colors completeness
+      assertEqual('148 CSS named colors defined', Object.keys(CM.CSS_NAMED_COLORS).length, 148);
+      assertEqual('rebeccapurple lookup', CM.parseColorInput('rebeccapurple').hex, '#663399');
+      assertEqual('case-insensitive named color', CM.parseColorInput('  Tomato ').hex, '#ff6347');
+      assertEqual('gray vs grey alias', CM.parseColorInput('grey').hex, CM.parseColorInput('gray').hex);
+
+      // 2. Hex parsing (3, 4, 6, 8 digits with/without #)
+      assertEqual('#abc expands', CM.parseColorInput('#abc').hex, '#aabbcc');
+      assertEqual('abc without # expands', CM.parseColorInput('f0a').hex, '#ff00aa');
+      assertEqual('6-digit uppercase normalizes', CM.parseColorInput('  #3B82F6 ').hex, '#3b82f6');
+      assertEqual('6-digit without #', CM.parseColorInput('ff5733').hex, '#ff5733');
+
+      const hex4Alpha = CM.parseColorInput('#f0a8');
+      assertEqual('4-digit hex color', hex4Alpha.hex, '#ff00aa');
+      assertEqual('4-digit hex alphaStripped=true', hex4Alpha.alphaStripped, true);
+
+      const hex4Opaque = CM.parseColorInput('#f0af');
+      assertEqual('4-digit opaque hex alphaStripped=false', hex4Opaque.alphaStripped, false);
+
+      const hex8Alpha = CM.parseColorInput('#3b82f680');
+      assertEqual('8-digit hex color', hex8Alpha.hex, '#3b82f6');
+      assertEqual('8-digit hex alphaStripped=true', hex8Alpha.alphaStripped, true);
+
+      const hex8Opaque = CM.parseColorInput('3b82f6ff');
+      assertEqual('8-digit opaque hex alphaStripped=false', hex8Opaque.alphaStripped, false);
+
+      // 3. RGB & RGBA syntax (comma, space, %, alpha)
+      assertEqual('rgb comma', CM.parseColorInput('rgb(10, 200, 120)').hex, '#0ac878');
+      assertEqual('rgb space', CM.parseColorInput('rgb(10 200 120)').hex, '#0ac878');
+      assertEqual('rgb percent', CM.parseColorInput('rgb(100%, 50%, 0%)').hex, '#ff8000');
+      assertEqual('rgb clamping', CM.parseColorInput('rgb(300, -10, 128)').hex, '#ff0080');
+
+      const rgbaComma = CM.parseColorInput('rgba(255, 0, 128, 0.5)');
+      assertEqual('rgba comma hex', rgbaComma.hex, '#ff0080');
+      assertEqual('rgba comma alphaStripped', rgbaComma.alphaStripped, true);
+
+      const rgbSpaceSlash = CM.parseColorInput('rgb(255 128 0 / 25%)');
+      assertEqual('rgb space slash hex', rgbSpaceSlash.hex, '#ff8000');
+      assertEqual('rgb space slash alphaStripped', rgbSpaceSlash.alphaStripped, true);
+
+      const rgbSpaceFullAlpha = CM.parseColorInput('rgb(255 128 0 / 100%)');
+      assertEqual('rgb space 100% alphaStripped=false', rgbSpaceFullAlpha.alphaStripped, false);
+
+      // 4. HSL & HSLA syntax (units & wrapping)
+      assertEqual('hsl blue', CM.parseColorInput('hsl(240, 100%, 50%)').hex, '#0000ff');
+      assertEqual('hsl space', CM.parseColorInput('hsl(120 100% 50%)').hex, '#00ff00');
+      assertEqual('hsl deg unit', CM.parseColorInput('hsl(0deg 100% 50%)').hex, '#ff0000');
+      assertEqual('hsl turn unit', CM.parseColorInput('hsl(0.5turn, 100%, 50%)').hex, '#00ffff');
+      assertEqual('hsl grad unit', CM.parseColorInput('hsl(200grad, 100%, 50%)').hex, '#00ffff');
+      assertEqual('hsl rad unit', CM.parseColorInput('hsl(3.14159265rad, 100%, 50%)').hex, '#00ffff');
+      assertEqual('hsl negative hue wraps', CM.parseColorInput('hsl(-60, 100%, 50%)').hex, '#ff00ff');
+
+      const hslaAlpha = CM.parseColorInput('hsla(240, 100%, 50%, 0.4)');
+      assertEqual('hsla hex', hslaAlpha.hex, '#0000ff');
+      assertEqual('hsla alphaStripped=true', hslaAlpha.alphaStripped, true);
+
+      // 5. Invalid inputs
+      const invalids = [
+        '',
+        '   ',
+        '#12',
+        '#12345',
+        '#1234567',
+        '#gggggg',
+        'notacolor',
+        'rgb(1, 2)',
+        'rgb(100%, 50, 0)',
+        'rgb(1, 2, 3 / 0.5)',
+        'hsl(240, 100, 50)',
+        'hsl(240, 100%)'
+      ];
+      for (const inv of invalids) {
+        assertEqual(`invalid input "${inv}" returns null`, CM.parseColorInput(inv), null);
+      }
+
+      // 6. Round-trip conversions
+      const roundTripHexes = [
+        '#000000',
+        '#ffffff',
+        '#ff0000',
+        '#00ff00',
+        '#0000ff',
+        '#ffff00',
+        '#00ffff',
+        '#ff00ff',
+        '#808080',
+        '#3b82f6',
+        '#ff5733',
+        '#10b981'
+      ];
+      for (const hex of roundTripHexes) {
+        const rgb = CM.hexToRgb(hex);
+        const hsv = CM.rgbToHsv(rgb.r, rgb.g, rgb.b);
+        const backFromHsv = CM.hsvToRgb(hsv.h, hsv.s, hsv.v);
+        const backHsvHex = CM.rgbToHex(backFromHsv.r, backFromHsv.g, backFromHsv.b);
+        // Allow <= 1 LSB rounding difference on arbitrary mid-tones if any
+        const origRgb = CM.hexToRgb(hex);
+        const diffHsv =
+          Math.abs(origRgb.r - backFromHsv.r) +
+          Math.abs(origRgb.g - backFromHsv.g) +
+          Math.abs(origRgb.b - backFromHsv.b);
+        assertTrue(`RGB->HSV->RGB near exact for ${hex} (got ${backHsvHex}, diff=${diffHsv})`, diffHsv <= 4);
+
+        const hsl = CM.rgbToHsl(rgb.r, rgb.g, rgb.b);
+        const backFromHsl = CM.hslToRgb(hsl.h, hsl.s, hsl.l);
+        const diffHsl =
+          Math.abs(origRgb.r - backFromHsl.r) +
+          Math.abs(origRgb.g - backFromHsl.g) +
+          Math.abs(origRgb.b - backFromHsl.b);
+        assertTrue(`RGB->HSL->RGB near exact for ${hex} (diff=${diffHsl})`, diffHsl <= 4);
+      }
+
+      // 7. Formatting & luminance
+      assertEqual('formatHex uppercase', CM.formatHex('#3b82f6', true), '#3B82F6');
+      assertEqual('formatHex lowercase', CM.formatHex('#3B82F6', false), '#3b82f6');
+      assertEqual('formatRgb', CM.formatRgb(59, 130, 246), 'rgb(59, 130, 246)');
+      assertEqual('formatHsl', CM.formatHsl(217, 91, 60), 'hsl(217, 91%, 60%)');
+      assertEqual('white isLightColor', CM.isLightColor(255, 255, 255), true);
+      assertEqual('black isLightColor', CM.isLightColor(0, 0, 0), false);
+
+      window.__UNIT_TEST_RESULTS__ = results;
+      const summary = document.getElementById('summary');
+      summary.className = results.failed === 0 ? 'pass' : 'fail';
+      summary.textContent = `${results.passed}/${results.total} unit tests passed (${results.failed} failed)`;
+      document.getElementById('log').textContent = lines.join('\n');
+    })();
+  </script>
+</body>
+</html>

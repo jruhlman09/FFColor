@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>FFColor Interactive Test Fixture</title>
+  <style>
+    body {
+      font-family: system-ui, sans-serif;
+      max-width: 900px;
+      margin: 24px auto;
+      padding: 0 20px 80px;
+      background: #f8fafc;
+      color: #0f172a;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+      margin-top: 16px;
+    }
+    .card {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .swatch-targets {
+      display: flex;
+      gap: 12px;
+      margin-top: 8px;
+    }
+    .ed-block {
+      width: 140px;
+      height: 80px;
+      border-radius: 8px;
+      border: 1px solid #94a3b8;
+    }
+    dialog {
+      border: 1px solid #94a3b8;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+    }
+    iframe {
+      width: 100%;
+      height: 70px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+    }
+  </style>
+</head>
+<body>
+  <h1>FFColor Interactive Test Fixture</h1>
+
+  <div class="card">
+    <strong>Eyedropper Color Targets</strong>
+    <div class="swatch-targets">
+      <div id="eyedropper-target-red" class="ed-block" style="background: #ff0000;"></div>
+      <div id="eyedropper-target-blue" class="ed-block" style="background: #0044ff;"></div>
+      <div id="eyedropper-target-green" class="ed-block" style="background: #10b981;"></div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <strong>1. Basic Input + Events</strong>
+      <div class="row">
+        <input type="color" id="basic" value="#ff0000">
+        <span id="basic-value">#ff0000</span>
+      </div>
+      <div>input events: <span id="basic-input-count">0</span> · change events: <span id="basic-change-count">0</span></div>
+    </div>
+
+    <div class="card">
+      <strong>2. Linked &lt;label&gt; Trigger</strong>
+      <div class="row">
+        <label id="labeled-trigger" for="labeled">Click label for color</label>
+        <input type="color" id="labeled" value="#00ff00">
+        <span id="labeled-value">#00ff00</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <strong>3. &lt;datalist&gt; Page Presets</strong>
+      <div class="row">
+        <input type="color" id="with-datalist" value="#000000" list="brand-colors">
+        <span id="datalist-value">#000000</span>
+      </div>
+      <datalist id="brand-colors">
+        <option value="#1d4ed8">Brand Blue</option>
+        <option value="#10b981">Emerald</option>
+        <option value="#f59e0b">Amber</option>
+      </datalist>
+    </div>
+
+    <div class="card">
+      <strong>4. Dynamic SPA Input</strong>
+      <div class="row">
+        <button type="button" id="add-dynamic-btn">Add Color Input</button>
+      </div>
+      <div id="dynamic-container" class="row"></div>
+    </div>
+
+    <div class="card">
+      <strong>5. Open Shadow DOM Input</strong>
+      <div id="shadow-host"></div>
+    </div>
+
+    <div class="card">
+      <strong>6. Top-Layer &lt;dialog&gt; Modal</strong>
+      <div class="row">
+        <button type="button" id="open-dialog-btn">Open Modal Dialog</button>
+        <span id="dialog-result">#654321</span>
+      </div>
+      <dialog id="test-dialog">
+        <p>Color input inside Top-Layer &lt;dialog&gt;</p>
+        <div class="row">
+          <input type="color" id="dialog-input" value="#654321">
+          <button type="button" id="close-dialog-btn">Close Modal</button>
+        </div>
+      </dialog>
+    </div>
+
+    <div class="card">
+      <strong>7. React-Style Value Descriptor Spy</strong>
+      <div class="row">
+        <input type="color" id="react-sim" value="#112233">
+        <span id="react-sim-events">0</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <strong>8. Disabled / ReadOnly Inputs</strong>
+      <div class="row">
+        <input type="color" id="disabled-input" value="#888888" disabled>
+        <input type="color" id="readonly-input" value="#777777" readonly>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top: 16px;">
+    <strong>9. Child Iframe Input</strong>
+    <iframe id="child-frame" src="iframe_fixture.html"></iframe>
+  </div>
+
+  <script>
+    // 1. Basic
+    const basic = document.getElementById('basic');
+    const basicVal = document.getElementById('basic-value');
+    const basicInputCount = document.getElementById('basic-input-count');
+    const basicChangeCount = document.getElementById('basic-change-count');
+    let ic = 0;
+    let cc = 0;
+    basic.addEventListener('input', () => {
+      ic += 1;
+      basicInputCount.textContent = String(ic);
+      basicVal.textContent = basic.value;
+    });
+    basic.addEventListener('change', () => {
+      cc += 1;
+      basicChangeCount.textContent = String(cc);
+      basicVal.textContent = basic.value;
+    });
+
+    // 2. Label
+    const labeled = document.getElementById('labeled');
+    labeled.addEventListener('input', () => {
+      document.getElementById('labeled-value').textContent = labeled.value;
+    });
+
+    // 3. Datalist
+    const dlInput = document.getElementById('with-datalist');
+    dlInput.addEventListener('input', () => {
+      document.getElementById('datalist-value').textContent = dlInput.value;
+    });
+
+    // 4. Dynamic SPA
+    document.getElementById('add-dynamic-btn').addEventListener('click', () => {
+      if (document.getElementById('dynamic-input')) return;
+      const inp = document.createElement('input');
+      inp.type = 'color';
+      inp.id = 'dynamic-input';
+      inp.value = '#123456';
+      document.getElementById('dynamic-container').appendChild(inp);
+    });
+
+    // 5. Open Shadow DOM
+    const shadowHost = document.getElementById('shadow-host');
+    const sr = shadowHost.attachShadow({ mode: 'open' });
+    const shadowInput = document.createElement('input');
+    shadowInput.type = 'color';
+    shadowInput.id = 'shadow-input';
+    shadowInput.value = '#abcdef';
+    sr.appendChild(shadowInput);
+
+    // 6. Top-Layer Dialog
+    const dlg = document.getElementById('test-dialog');
+    const dlgInput = document.getElementById('dialog-input');
+    document.getElementById('open-dialog-btn').addEventListener('click', () => {
+      dlg.showModal();
+    });
+    document.getElementById('close-dialog-btn').addEventListener('click', () => {
+      dlg.close();
+    });
+    dlg.addEventListener('click', (e) => {
+      // Simulates click-outside backdrop dismissal on dialog
+      if (e.target === dlg) {
+        dlg.close();
+      }
+    });
+    dlgInput.addEventListener('input', () => {
+      document.getElementById('dialog-result').textContent = dlgInput.value;
+    });
+
+    // 7. React-like overridden value property descriptor
+    const reactSim = document.getElementById('react-sim');
+    const protoDesc = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
+    let reactEventCount = 0;
+    Object.defineProperty(reactSim, 'value', {
+      configurable: true,
+      get() {
+        return protoDesc.get.call(this);
+      },
+      set(val) {
+        protoDesc.set.call(this, val);
+      }
+    });
+    reactSim.addEventListener('input', () => {
+      reactEventCount += 1;
+      document.getElementById('react-sim-events').textContent = String(reactEventCount);
+    });
+  </script>
+</body>
+</html>

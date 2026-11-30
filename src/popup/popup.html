@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>FFColor — Enhanced Color Picker</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div id="popup-app" class="popup-app">
+    <header class="popup-header">
+      <div class="brand">
+        <img src="../../icons/icon-48.png" alt="" class="brand-icon">
+        <div class="brand-text">
+          <span class="brand-name">FFColor</span>
+          <span class="brand-sub">Color Picker</span>
+        </div>
+      </div>
+      <label class="switch" title="Enable or disable FFColor globally">
+        <input type="checkbox" id="global-enabled" data-ffc="global-toggle">
+        <span class="switch-track"></span>
+      </label>
+    </header>
+
+    <div id="permission-banner" class="perm-banner is-hidden">
+      <span>Site access permission is disabled.</span>
+      <button type="button" id="grant-perm-btn" class="btn-small is-primary">Grant Access</button>
+    </div>
+
+    <div class="site-bar">
+      <div class="site-info">
+        <span class="site-label">Site:</span>
+        <span id="site-host" class="site-host">Loading…</span>
+      </div>
+      <button type="button" id="site-toggle-btn" class="btn-small">Disable on site</button>
+    </div>
+
+    <nav class="popup-tabs" role="tablist">
+      <button type="button" class="popup-tab is-active" data-tab="picker" role="tab" aria-selected="true">Picker</button>
+      <button type="button" class="popup-tab" data-tab="palettes" role="tab" aria-selected="false">Palettes</button>
+      <button type="button" class="popup-tab" data-tab="settings" role="tab" aria-selected="false">Settings</button>
+    </nav>
+
+    <main class="popup-main">
+      <section id="panel-picker" class="tab-panel is-active">
+        <div id="picker-mount"></div>
+      </section>
+
+      <section id="panel-palettes" class="tab-panel">
+        <div class="panel-body">
+          <form id="create-palette-form" class="create-palette-form">
+            <input type="text" id="new-palette-name" class="text-input" placeholder="New palette name…" required>
+            <button type="submit" class="btn-small is-primary">Create</button>
+          </form>
+          <div id="palettes-list" class="palettes-list"></div>
+          <div id="palette-feedback" class="feedback-line"></div>
+        </div>
+      </section>
+
+      <section id="panel-settings" class="tab-panel">
+        <div class="panel-body settings-list">
+          <label class="setting-row">
+            <span class="setting-label">Theme</span>
+            <select id="setting-theme" class="select-input">
+              <option value="auto">Auto (Browser)</option>
+              <option value="light">Light</option>
+              <option value="dark">Dark</option>
+            </select>
+          </label>
+
+          <label class="setting-row">
+            <span class="setting-label">Default Secondary Format</span>
+            <select id="setting-format" class="select-input">
+              <option value="rgb">RGB</option>
+              <option value="hsl">HSL</option>
+            </select>
+          </label>
+
+          <label class="setting-row">
+            <span class="setting-label">Uppercase HEX codes</span>
+            <input type="checkbox" id="setting-uppercase" class="checkbox-input">
+          </label>
+
+          <label class="setting-row">
+            <span class="setting-label">Live-update page input</span>
+            <input type="checkbox" id="setting-live-update" class="checkbox-input">
+          </label>
+
+          <label class="setting-row">
+            <span class="setting-label">Native picker bypass</span>
+            <select id="setting-bypass" class="select-input">
+              <option value="alt">Alt + Click</option>
+              <option value="shift">Shift + Click</option>
+            </select>
+          </label>
+
+          <div class="disabled-sites-block">
+            <div class="block-title">Disabled Sites</div>
+            <div id="disabled-sites-list" class="disabled-sites-list"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="../shared/color-math.js"></script>
+  <script src="../shared/storage.js"></script>
+  <script src="../shared/picker-styles.js"></script>
+  <script src="../shared/picker-ui.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

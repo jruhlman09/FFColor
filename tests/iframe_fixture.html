@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>FFColor Child Frame Fixture</title>
+  <style>
+    body {
+      font-family: system-ui, sans-serif;
+      margin: 12px;
+      background: #f8fafc;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+  </style>
+</head>
+<body>
+  <label for="iframe-input">Iframe Color Input:</label>
+  <input type="color" id="iframe-input" value="#334455">
+  <span id="iframe-value">#334455</span>
+
+  <script>
+    const input = document.getElementById('iframe-input');
+    const out = document.getElementById('iframe-value');
+    input.addEventListener('input', () => {
+      out.textContent = input.value;
+    });
+  </script>
+</body>
+</html>
